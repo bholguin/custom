@@ -26,6 +26,39 @@ Then run the app in production mode:
 npm start
 ```
 
+## Firebase Cloud Messaging (FCM) getToken setup
+
+If you see `AbortError: Registration failed - push service error` when
+calling `getToken`, it usually means the push service worker could not
+register (missing file, blocked scope, or non-HTTPS origin).
+
+This project includes a helper at `app/config/firebase/index.client.ts`
+and a service worker stub at `public/firebase-messaging-sw.js`.
+
+Minimal usage:
+
+```ts
+import { getFcmToken } from "~/config/firebase/index.client";
+
+const token = await getFcmToken({
+  firebaseConfig: {
+    apiKey: "<your-api-key>",
+    authDomain: "<your-auth-domain>",
+    projectId: "<your-project-id>",
+    messagingSenderId: "<your-sender-id>",
+    appId: "<your-app-id>",
+  },
+  vapidKey: "<your-web-push-certificate-key>",
+});
+```
+
+Checklist to avoid the registration error:
+
+- Serve the app on HTTPS (or http://localhost).
+- Keep `public/firebase-messaging-sw.js` at the root path.
+- Use the Web Push certificate key from Firebase console (VAPID key).
+- Ensure the user grants Notification permission.
+
 Now you'll need to pick a host to deploy it to.
 
 ### DIY
